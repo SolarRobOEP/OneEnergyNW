@@ -187,7 +187,7 @@
       }
       // Test mode (add ?test to the page address): show what Web3Forms said for each inbox.
       if (/[?&]test\b/.test(location.search)) {
-        const names = ['Main inbox', 'OEP inbox'];
+        const names = ['solar@ inbox', 'rob@ inbox'];
         $('quote-done').querySelector('p').textContent = results.map((r, i) => `${names[i] || 'Inbox ' + (i + 1)}: ${r.ok ? 'accepted' : 'refused: ' + r.why}`).join(' · ');
       }
       if (!results.some((r) => r.ok)) throw new Error(results[0].why);
