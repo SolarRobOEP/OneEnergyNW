@@ -217,6 +217,62 @@
     }
   });
 
+  /* ---------- Inline lead forms (referral, call back) ----------
+   * Same inboxes and keys as the quote form. Field names are the labels shown in the
+   * email; the subject starts "Free quote request" so the leads app imports them. */
+  document.querySelectorAll('form.lead-form').forEach((lf) => {
+    const lfStatus = lf.querySelector('.lead-form__status');
+    const btn = lf.querySelector('button[type="submit"]');
+    const label = btn.textContent;
+    lf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let bad = null;
+      lf.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach((f) => {
+        const val = f.value.trim();
+        const wrong = (f.required && !val)
+          || (val && f.type === 'email' && !/^\S+@\S+\.\S+$/.test(val))
+          || (val && f.type === 'tel' && val.replace(/\D/g, '').length < 10)
+          || (val && f.name === 'Postcode' && !POSTCODE.test(val));
+        f.classList.toggle('invalid', !!wrong);
+        if (wrong && !bad) bad = f;
+      });
+      if (bad) { bad.focus(); lfStatus.textContent = 'Please check the highlighted details.'; return; }
+      const data = {};
+      new FormData(lf).forEach((val, key) => { if (key !== 'botcheck' && String(val).trim()) data[key] = String(val).trim(); });
+      if (data.Postcode) data.Postcode = data.Postcode.toUpperCase();
+      data.Source = lf.dataset.kind === 'referral' ? 'Referral' : 'Website';
+      data['Sent from'] = location.hostname + location.pathname;
+      const subject = lf.dataset.subject.replace(/\{([^}]+)\}/g, (_, k) => data[k] || '');
+      const body = Object.entries(data).map(([k, x]) => `${k}: ${x}`).join('\n');
+      const keys = [form.dataset.key, form.dataset.keyCopy].filter(Boolean);
+      btn.disabled = true; btn.textContent = 'Sending…'; lfStatus.textContent = '';
+      try {
+        const results = [];
+        for (const [i, key] of keys.entries()) {
+          if (i) await new Promise((r) => setTimeout(r, 1500));
+          const ok = await fetch(form.dataset.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ access_key: key, subject, from_name: 'One Energy North West website',
+              replyto: data.Email || data['Referrer email'] || '', botcheck: lf.querySelector('[name="botcheck"]').checked,
+              ...data, 'Enquiry': body }),
+          }).then(async (r) => { const o = await r.json().catch(() => ({})); return r.ok && o.success !== false; }, () => false);
+          results.push(ok);
+        }
+        if (!results.some(Boolean)) throw new Error('not sent');
+        lf.querySelector('.lead-form__done p').textContent = lf.dataset.kind === 'referral'
+          ? `We’ll contact ${data.Name} soon and keep you posted. Thanks for recommending us.`
+          : 'We’ll call you back soon, Mon to Fri, 9am to 5pm.';
+        lf.classList.add('is-done');
+        lf.querySelector('.lead-form__done').hidden = false;
+      } catch {
+        lfStatus.innerHTML = 'Sorry, that didn’t send. Please call <a href="tel:+441617032201">0161 703 2201</a> instead.';
+      } finally {
+        btn.disabled = false; btn.textContent = label;
+      }
+    });
+  });
+
   /* ---------- Savings calculator ----------
    * All assumptions live here and are printed under the calculator. */
   const PANEL_KWP = 0.435;        // kWp per panel
