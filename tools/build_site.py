@@ -268,7 +268,7 @@ def area_page(a, shared):
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{url}">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#181818">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{BRAND}">
   <meta property="og:locale" content="en_GB">
@@ -284,7 +284,7 @@ def area_page(a, shared):
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <script>document.documentElement.classList.add('js')</script>{schema_tag(graph)}
 </head>
@@ -407,7 +407,7 @@ def not_found_page(shared):
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -443,12 +443,12 @@ def privacy_page(shared):
   <title>Privacy Notice | One Energy North West</title>
   <meta name="description" content="How One Energy North West collects, uses and protects your personal information when you ask for a quote or become a customer.">
   <link rel="canonical" href="{SITE}/privacy/">
-  <meta name="theme-color" content="#181818">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -542,8 +542,253 @@ def privacy_page(shared):
 '''
 
 
+# ---------- lead-generation landing pages ----------
+
+def landing_head(slug, title, desc, graph):
+    url = f"{SITE}/{slug}/"
+    return f'''<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{esc(desc)}">
+  <link rel="canonical" href="{url}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{BRAND}">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="{url}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:image" content="{SITE}/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script>document.documentElement.classList.add('js')</script>{schema_tag(graph)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+'''
+
+
+def landing_tail(shared):
+    return f'''
+  {shared["footer"]}
+
+  {shared["mobilebar"]}
+
+  {shared["dialog"]}
+
+  <script src="../main.js" data-root="../" defer></script>
+</body>
+</html>
+'''
+
+
+def crumbs(name):
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">›</span><span aria-current="page">{esc(name)}</span></nav>'
+
+
+def breadcrumb_schema(slug, name):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": name, "item": f"{SITE}/{slug}/"}]}
+
+
+def lead_form(kind, subject, intro, fields_html, button):
+    """An inline form handled by main.js (.lead-form): sends to the same inboxes as the quote form."""
+    return f'''<form class="lead-form reveal" data-kind="{kind}" data-subject="{esc(subject)}" novalidate>
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="lead-form__intro">{intro}</p>
+          {fields_html}
+          <p class="lead-form__status" role="status"></p>
+          <button class="btn btn--wide" type="submit">{button}</button>
+          <p class="lead-form__note">We only use these details to handle this request. See our <a href="../privacy/">privacy notice</a>.</p>
+          <div class="lead-form__done" hidden><span class="quote__tick" aria-hidden="true"></span><h3>Thanks, that’s with us.</h3><p></p></div>
+        </form>'''
+
+
+def field(label, name, kind="text", required=True, auto="", full=False, options=None, placeholder=""):
+    req = " required" if required else ""
+    cls = ' class="lf__full"' if full else ""
+    opt = "" if required else ' <small>(optional)</small>'
+    if options:
+        ctl = f'<select name="{esc(name)}"{req}>' + "".join(f"<option>{esc(o)}</option>" for o in options) + "</select>"
+    elif kind == "textarea":
+        ctl = f'<textarea name="{esc(name)}" rows="3"{req} placeholder="{esc(placeholder)}"></textarea>'
+    else:
+        a = f' autocomplete="{auto}"' if auto else ""
+        ph = f' placeholder="{esc(placeholder)}"' if placeholder else ""
+        ctl = f'<input name="{esc(name)}" type="{kind}"{a}{ph}{req}>'
+    return f"<label{cls}><span>{esc(label)}{opt}</span>{ctl}</label>"
+
+
+def refer_page(shared):
+    slug, name = "refer-a-friend", "Refer a friend"
+    title = f"Refer a Friend: Earn up to £1,000 | {BRAND}"
+    desc = "Recommend a friend or business for solar with One Energy North West. Earn £500 off your own system or £250 cash, or up to £1,000 for a business referral."
+    terms = [
+        ("When is the reward paid?", "Once the installation you recommended goes ahead. We’ll be in touch to confirm the reward you’ve chosen."),
+        ("What counts as a business referral?", "A commercial system worth at least £20,000. Smaller systems are treated as a home referral."),
+        ("Do I need to be a customer?", "No. Anyone can refer. If you’re not a customer yet, you can take the reward as money off your own system when you go solar, or as cash."),
+        ("Should I tell my friend first?", "Yes, please. Let them know we’ll be calling, so they’re expecting us."),
+    ]
+    faq = "".join(f"<details{' open' if i == 0 else ''}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for i, (q, a) in enumerate(terms))
+    fields = (
+        '<fieldset class="lf"><legend>Your details</legend><div class="lf__grid">'
+        + field("Your name", "Referred by", auto="name")
+        + field("Your phone", "Referrer phone", "tel", auto="tel")
+        + field("Your email", "Referrer email", "email", auto="email", full=True)
+        + "</div></fieldset>"
+        + '<fieldset class="lf"><legend>Who are you recommending?</legend><div class="lf__grid">'
+        + field("Their name", "Name")
+        + field("Their phone", "Phone", "tel")
+        + field("Their email", "Email", "email", required=False)
+        + field("Their postcode", "Postcode", placeholder="e.g. M32 0JT")
+        + field("Home or business?", "Property type", options=["Home", "Business"])
+        + field("Your reward choice", "Reward choice", options=["Money off my own system", "Cash"])
+        + field("Anything we should know?", "Notes", "textarea", required=False, full=True, placeholder="e.g. best time to call, roof details")
+        + "</div></fieldset>"
+    )
+    form = lead_form("referral", "Free quote request — {Name}, {Postcode} (referral from {Referred by})",
+                     "Fill this in and we’ll take it from there.", fields, "Send referral")
+    graph = [breadcrumb_schema(slug, name), business_schema(),
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in terms]}]
+    return landing_head(slug, title, desc, graph) + f'''
+  {shared["header"]}
+
+  <main id="main">
+    <section class="hero hero--slim" id="top">
+      <div class="hero__ring" aria-hidden="true"></div>
+      <div class="wrap">
+        {crumbs(name)}
+        <h1><span class="h1-kicker">Referral programme</span>Know someone thinking about solar? <span>Earn up to £1,000.</span></h1>
+        <p class="hero__lede">When someone you recommend goes ahead with an installation, you choose your reward.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="rewards reveal">
+          <article class="reward">
+            <h2 class="reward__title">Recommend a friend’s home</h2>
+            <div class="reward__opts"><div class="reward__opt reward__opt--main"><b>£500</b><span>off your own domestic system</span></div><span class="reward__or">or</span><div class="reward__opt"><b>£250</b><span>cash</span></div></div>
+          </article>
+          <article class="reward reward--dark">
+            <h2 class="reward__title">Recommend a business*</h2>
+            <div class="reward__opts"><div class="reward__opt reward__opt--main"><b>£1,000</b><span>off your own domestic system</span></div><span class="reward__or">or</span><div class="reward__opt"><b>£500</b><span>cash</span></div></div>
+          </article>
+        </div>
+        <p class="fineprint">*Minimum commercial system value £20,000, otherwise classed as domestic. Rewards apply once the recommended installation goes ahead.</p>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="refer">
+      <div class="wrap split split--form">
+        <div class="split__copy reveal">
+          <p class="tag">Pass on a referral</p>
+          <h2>Send us their details.</h2>
+          <p>We’ll give them a call, arrange a free home survey and quote, and keep you posted. There’s no obligation for them to go ahead.</p>
+          <p>Prefer to phone it through? Call <a href="tel:{PHONE_INTL}">{PHONE}</a>, Mon to Fri, 9am to 5pm.</p>
+        </div>
+        {form}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap faq">
+        <header class="head reveal"><p class="tag">The small print</p><h2>How referrals work.</h2></header>
+        <div class="faq__list reveal">{faq}</div>
+      </div>
+    </section>
+  </main>
+''' + landing_tail(shared)
+
+
+def existing_page(shared):
+    slug, name = "already-have-solar", "Already have solar?"
+    title = f"Battery Add-ons, Solar Health Checks &amp; Repairs | {BRAND}"
+    desc = "Already have solar panels? One Energy North West adds batteries and EV chargers to existing systems and offers health checks, maintenance and repairs across the North West."
+    items = [
+        ("Add a battery", "Store your daytime surplus and use it in the evening. We check your existing inverter and recommend a battery that works with it."),
+        ("Health check", "Not sure your panels are performing? We check the system and tell you plainly what we find. Already have solar? We can check existing systems too."),
+        ("Maintenance &amp; repairs", "Faults, inverter problems or damage: our local team handles remedial works, including on systems we didn’t install."),
+        ("EV charging", "Charge your car from your own panels with a home EV charger fitted alongside your system."),
+    ]
+    cards = "".join(f'<article class="point reveal"><h3>{t}</h3><p>{p}</p></article>' for t, p in items)
+    faqs = [
+        ("Can you add a battery to any solar system?", "Most systems, yes. We look at your existing inverter, wiring and usage first, then recommend a battery that works with what you have."),
+        ("Will you work on panels another company installed?", "Yes. Our health checks, maintenance and repairs cover existing systems, whoever fitted them."),
+        ("Is there VAT on adding a battery?", "Batteries installed in homes currently have 0% VAT, until 31 March 2027."),
+    ]
+    faq = "".join(f"<details{' open' if i == 0 else ''}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for i, (q, a) in enumerate(faqs))
+    fields = (
+        '<div class="lf__grid">'
+        + field("What do you need?", "Interested in", options=["Battery storage", "Health check", "Repair or fault", "EV charger", "Not sure yet"], full=True)
+        + field("Name", "Name", auto="name")
+        + field("Phone", "Phone", "tel", auto="tel")
+        + field("Email", "Email", "email", auto="email")
+        + field("Postcode", "Postcode", auto="postal-code", placeholder="e.g. WA1 1AA")
+        + field("About your system", "Notes", "textarea", required=False, full=True, placeholder="e.g. 4 kW installed in 2015, inverter showing a fault")
+        + "</div>"
+    )
+    form = lead_form("existing", "Free quote request — {Name}, {Postcode} (existing solar: {Interested in})",
+                     "Tell us a little about your system and we’ll call you back.", fields, "Request a call back")
+    graph = [breadcrumb_schema(slug, name), business_schema(),
+             {"@type": "Service", "name": "Solar battery retrofit, health checks and repairs", "provider": {"@id": f"{SITE}/#business"}, "url": f"{SITE}/{slug}/"},
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]
+    return landing_head(slug, title, desc, graph) + f'''
+  {shared["header"]}
+
+  <main id="main">
+    <section class="hero hero--slim" id="top">
+      <div class="hero__ring" aria-hidden="true"></div>
+      <div class="wrap">
+        {crumbs(name)}
+        <h1><span class="h1-kicker">For homes that already have panels</span>Already have solar? <span>Get more from it.</span></h1>
+        <p class="hero__lede">Add a battery, check your system is performing, or get a fault fixed, from a local, fully accredited team.</p>
+        <div class="hero__cta"><a class="btn btn--big" href="#callback">Request a call back</a><a class="hero__call" href="tel:{PHONE_INTL}">or call <b>{PHONE}</b></a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <header class="head reveal"><p class="tag">What we can do</p><h2>Upgrades, checks and repairs.</h2></header>
+        <div class="points points--4">{cards}</div>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="callback">
+      <div class="wrap split split--form">
+        <div class="split__copy reveal">
+          <p class="tag">Request a call back</p>
+          <h2>Tell us about your system.</h2>
+          <p>We’ll call you to talk it through and, if it helps, book a visit. 0% VAT on home batteries until 31 March 2027.</p>
+          <ul class="ticks"><li>Works with most existing systems</li><li>Local aftercare team</li><li>Fully accredited: MCS, NICEIC, NAPIT, RECC</li></ul>
+        </div>
+        {form}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap faq">
+        <header class="head reveal"><p class="tag">FAQs</p><h2>Common questions.</h2></header>
+        <div class="faq__list reveal">{faq}</div>
+      </div>
+    </section>
+  </main>
+''' + landing_tail(shared)
+
+
 def sitemap():
-    urls = [(f"{SITE}/", "1.0")] + [(f"{SITE}/solar-panels-{a['slug']}/", "0.8") for a in AREAS] + [(f"{SITE}/privacy/", "0.3")]
+    urls = [(f"{SITE}/", "1.0")] + [(f"{SITE}/solar-panels-{a['slug']}/", "0.8") for a in AREAS] + [(f"{SITE}/refer-a-friend/", "0.7"), (f"{SITE}/already-have-solar/", "0.7"), (f"{SITE}/privacy/", "0.3")]
     body = "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n" for u, p in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
 
@@ -566,7 +811,7 @@ def main():
         "mobilebar": between(page, '<div class="mobilebar">', "</div>"),
         "dialog": between(page, "<!-- Quote form", "</dialog>"),
     }
-    for prefix, build in (("../", lambda s: [(f"solar-panels-{a['slug']}/index.html", area_page(a, s)) for a in AREAS] + [("privacy/index.html", privacy_page(s))]),
+    for prefix, build in (("../", lambda s: [(f"solar-panels-{a['slug']}/index.html", area_page(a, s)) for a in AREAS] + [("privacy/index.html", privacy_page(s)), ("refer-a-friend/index.html", refer_page(s)), ("already-have-solar/index.html", existing_page(s))]),
                           ("/", lambda s: [("404.html", not_found_page(s))])):
         shared = {k: relink(v, prefix) for k, v in raw.items()}
         for rel, text in build(shared):
