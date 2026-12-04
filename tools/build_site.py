@@ -11,6 +11,8 @@ blocks between the <!-- AREAS -->, <!-- FOOTAREAS --> and <!-- SCHEMA --> marker
 """
 import html
 import json
+import sys
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import re
 from datetime import date
 from pathlib import Path
@@ -763,7 +765,7 @@ def refer_page(shared):
 def existing_page(shared):
     slug, name = "already-have-solar", "Already have solar?"
     title = f"Battery Add-ons, Solar Health Checks &amp; Repairs | {BRAND}"
-    desc = "Already have solar panels? One Energy North West adds batteries and EV chargers to existing systems and offers health checks, maintenance and repairs across the North West."
+    desc = "Already have solar panels? We add batteries and EV chargers to existing systems, and offer health checks, maintenance and repairs across the North West."
     items = [
         ("Add a battery", "Store your daytime surplus and use it in the evening. We check your existing inverter and recommend a battery that works with it."),
         ("Health check", "Not sure your panels are performing? We check the system and tell you plainly what we find. Already have solar? We can check existing systems too."),
@@ -835,8 +837,113 @@ def existing_page(shared):
 ''' + landing_tail(shared)
 
 
+# ---------- guides ----------
+from guides import GUIDES  # noqa: E402
+GUIDE_BY = {g["slug"]: g for g in GUIDES}
+
+
+def _blocks(blocks):
+    out = []
+    for blk in blocks:
+        if isinstance(blk, list):
+            out.append('<ul class="ticks">' + "".join(f"<li>{x}</li>" for x in blk) + "</ul>")
+        else:
+            out.append(f"<p>{blk}</p>")
+    return "".join(out)
+
+
+def _strip(s):
+    import re as _re
+    return html.unescape(_re.sub(r"<[^>]+>", "", s))
+
+
+def guide_page(g, shared):
+    slug = f"guides/{g['slug']}"
+    url = f"{SITE}/{slug}/"
+    photo, alt, w, h = g["photo"]
+    body = "".join(f'<h2>{esc(hd)}</h2>{_blocks(bl)}' for hd, bl in g["sections"])
+    faq = "".join(f"<details{' open' if i == 0 else ''}><summary>{esc(q)}</summary><p>{a}</p></details>" for i, (q, a) in enumerate(g["faqs"]))
+    related = "".join(f'<a class="area" href="../{r}/"><b>{esc(GUIDE_BY[r]["h1"])}</b><span>{esc(GUIDE_BY[r]["desc"][:90])}…</span><em>Read the guide →</em></a>' for r in g["related"])
+    graph = [
+        {"@type": "Article", "headline": g["h1"], "description": g["desc"], "url": url,
+         "image": f"{SITE}/assets/photos/{photo}", "datePublished": TODAY, "dateModified": TODAY,
+         "author": {"@id": f"{SITE}/#business"}, "publisher": {"@id": f"{SITE}/#business"}, "inLanguage": "en-GB"},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{SITE}/guides/"},
+            {"@type": "ListItem", "position": 3, "name": g["h1"], "item": url}]},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in g["faqs"]]},
+        business_schema(),
+    ]
+    head = landing_head(slug, g["title"], g["desc"], graph).replace('href="../', 'href="../../')
+    tail = landing_tail(shared).replace('src="../main.js" data-root="../"', 'src="../../main.js" data-root="../../"')
+    return head + f'''
+  {shared["header"]}
+
+  <main id="main">
+    <section class="hero hero--slim" id="top">
+      <div class="hero__ring" aria-hidden="true"></div>
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../">Guides</a><span aria-hidden="true">›</span><span aria-current="page">{esc(g["h1"])}</span></nav>
+        <h1><span class="h1-kicker">{esc(g["kicker"])}</span>{esc(g["h1"])}</h1>
+        <p class="hero__lede">{esc(g["lede"])}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap article">
+        <div class="article__body">{body}
+          <div class="article__cta"><p><b>Want a straight answer for your home?</b> Book a free, no-obligation home survey and quote.</p><a class="btn" href="#contact" data-quote>Get My Free Quote</a></div>
+        </div>
+        <aside class="article__aside"><img src="../../assets/photos/{photo}" alt="{esc(alt)}" loading="lazy" width="{w}" height="{h}"><div class="article__box"><b>Talk to our local team</b><p>Call <a href="tel:{PHONE_INTL}">{PHONE}</a>, Mon to Fri, 9am to 5pm.</p></div></aside>
+      </div>
+    </section>
+
+    <section class="section section--tint">
+      <div class="wrap faq">
+        <header class="head reveal"><p class="tag">FAQs</p><h2>Quick answers.</h2></header>
+        <div class="faq__list reveal">{faq}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <header class="head reveal"><p class="tag">Keep reading</p><h2>Related guides.</h2></header>
+        <div class="areas areas--3 reveal">{related}</div>
+      </div>
+    </section>
+  </main>
+''' + tail
+
+
+def guides_index(shared):
+    slug = "guides"
+    cards = "".join(f'<a class="area" href="{g["slug"]}/"><b>{esc(g["h1"])}</b><span>{esc(g["desc"])}</span><em>Read the guide →</em></a>' for g in GUIDES)
+    graph = [breadcrumb_schema(slug, "Guides"), business_schema(),
+             {"@type": "CollectionPage", "name": "Solar guides", "url": f"{SITE}/guides/",
+              "hasPart": [{"@type": "Article", "headline": g["h1"], "url": f"{SITE}/guides/{g['slug']}/"} for g in GUIDES]}]
+    return landing_head(slug, f"Solar Guides: Panels, Batteries, VAT &amp; More | {BRAND}",
+                        "Plain-English guides to solar panels and batteries for North West homes: whether solar is worth it, batteries, 0% VAT, the Smart Export Guarantee and planning.", graph) + f'''
+  {shared["header"]}
+
+  <main id="main">
+    <section class="hero hero--slim" id="top">
+      <div class="hero__ring" aria-hidden="true"></div>
+      <div class="wrap">
+        {crumbs("Guides")}
+        <h1><span class="h1-kicker">Solar guides</span>Straight answers about solar.</h1>
+        <p class="hero__lede">Plain-English guides from your local, accredited installer, to help you decide what’s right for your home.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap"><div class="areas areas--3 reveal">{cards}</div></div>
+    </section>
+  </main>
+''' + landing_tail(shared)
+
+
 def sitemap():
-    urls = [(f"{SITE}/", "1.0")] + [(f"{SITE}/solar-panels-{a['slug']}/", "0.8") for a in AREAS] + [(f"{SITE}/refer-a-friend/", "0.7"), (f"{SITE}/already-have-solar/", "0.7"), (f"{SITE}/privacy/", "0.3")]
+    urls = [(f"{SITE}/", "1.0")] + [(f"{SITE}/solar-panels-{a['slug']}/", "0.8") for a in AREAS] + [(f"{SITE}/refer-a-friend/", "0.7"), (f"{SITE}/already-have-solar/", "0.7"), (f"{SITE}/guides/", "0.6")] + [(f"{SITE}/guides/{g['slug']}/", "0.6") for g in GUIDES] + [ (f"{SITE}/privacy/", "0.3")]
     body = "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n" for u, p in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
 
@@ -859,7 +966,8 @@ def main():
         "mobilebar": between(page, '<div class="mobilebar">', "</div>"),
         "dialog": between(page, "<!-- Quote form", "</dialog>"),
     }
-    for prefix, build in (("../", lambda s: [(f"solar-panels-{a['slug']}/index.html", area_page(a, s)) for a in AREAS] + [("privacy/index.html", privacy_page(s)), ("refer-a-friend/index.html", refer_page(s)), ("already-have-solar/index.html", existing_page(s))]),
+    for prefix, build in (("../", lambda s: [(f"solar-panels-{a['slug']}/index.html", area_page(a, s)) for a in AREAS] + [("privacy/index.html", privacy_page(s)), ("refer-a-friend/index.html", refer_page(s)), ("already-have-solar/index.html", existing_page(s)), ("guides/index.html", guides_index(s))]),
+                          ("../../", lambda s: [(f"guides/{g['slug']}/index.html", guide_page(g, s)) for g in GUIDES]),
                           ("/", lambda s: [("404.html", not_found_page(s))])):
         shared = {k: relink(v, prefix) for k, v in raw.items()}
         for rel, text in build(shared):

@@ -2,7 +2,7 @@
  * Pages are fetched fresh when online and fall back to the cached copy offline;
  * scripts and styles likewise come fresh when online; images are served from the cache first.
  * Bump VERSION whenever any of the files below change so visitors get the update. */
-const VERSION = 'oenw-v15';
+const VERSION = 'oenw-v16';
 const SHELL = [
   './',
   './index.html',
