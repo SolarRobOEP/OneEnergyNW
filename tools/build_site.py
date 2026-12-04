@@ -122,6 +122,54 @@ AREAS = [
             ("Business parks", "Commercial roofs on business parks such as Birchwood can cover daytime demand with solar."),
         ],
     },
+    {
+        "slug": "trafford", "name": "Trafford", "kind": "AdministrativeArea",
+        "council": "Trafford Council",
+        "towns": ["Stretford", "Urmston", "Sale", "Altrincham", "Timperley", "Flixton", "Partington", "Hale"],
+        "photo": ("install-rooflights.jpg", "Solar panels arranged around three roof windows", 1200, 900),
+        "intro": "Our North West office is in Stretford, so Trafford is right on our doorstep. We survey and install solar panels, batteries and EV chargers across the borough, from Urmston and Sale to Altrincham and Hale.",
+        "points": [
+            ("Local to our office", "We’re based in Stretford, so surveys, installs and aftercare visits in Trafford are close to home for our team."),
+            ("Semis, terraces and larger homes", "From terraced streets in Stretford to larger homes in Hale and Altrincham, we design each system around the roof and how the household uses power."),
+            ("Conservation areas", "Parts of Altrincham, Hale and Sale are conservation areas, where panels can need planning permission. We check before we quote."),
+        ],
+    },
+    {
+        "slug": "stockport", "name": "Stockport", "kind": "City",
+        "council": "Stockport Council",
+        "towns": ["Bramhall", "Cheadle", "Hazel Grove", "Marple", "Heaton Moor", "Romiley", "Edgeley", "Bredbury"],
+        "photo": ("install-blue-sky.jpg", "Solar panels fitted to a tiled house roof under a clear blue sky", 1400, 1157),
+        "intro": "We install solar panels and battery storage across Stockport, from Cheadle and Bramhall to Marple and Romiley, with a free home survey and a clear, itemised quote.",
+        "points": [
+            ("Family homes", "Detached and semi-detached homes in Bramhall, Cheadle and Hazel Grove often have roof space for a system that covers a good share of the household’s electricity."),
+            ("Batteries for evening use", "Most families use the most electricity in the evening. A battery stores your daytime surplus so it powers your home after the sun goes down."),
+            ("Victorian and older homes", "Heaton Moor and Marple have many older homes with slate roofs and chimneys. We plan the layout around them and use the right fixings for slate."),
+        ],
+    },
+    {
+        "slug": "bolton", "name": "Bolton", "kind": "City",
+        "council": "Bolton Council",
+        "towns": ["Horwich", "Westhoughton", "Farnworth", "Kearsley", "Little Lever", "Bromley Cross", "Breightmet", "Blackrod"],
+        "photo": ("install-clay-tiles.jpg", "Solar panels on an orange clay-tiled roof under a blue sky", 1200, 702),
+        "intro": "We design and install solar panels, batteries and EV chargers for homes and businesses across Bolton, including Horwich, Westhoughton and Farnworth.",
+        "points": [
+            ("Terraced and semi-detached roofs", "Bolton’s terraced streets and post-war semis can still carry a worthwhile system. We make the most of the roof space you have."),
+            ("Hillside and exposed homes", "Homes towards the moors see stronger winds. We check the roof and choose mounting suited to exposed sites."),
+            ("Adding to existing panels", "Already have solar? We can add a battery to most existing systems, or check and repair panels that aren’t performing."),
+        ],
+    },
+    {
+        "slug": "wigan", "name": "Wigan", "kind": "City",
+        "council": "Wigan Council",
+        "towns": ["Leigh", "Standish", "Ashton-in-Makerfield", "Hindley", "Orrell", "Atherton", "Golborne", "Tyldesley"],
+        "photo": ("install-grey-tiles.jpg", "Six solar panels on a grey concrete-tiled roof", 1200, 896),
+        "intro": "From Standish and Orrell to Leigh and Atherton, we install solar panels and battery storage across the Wigan borough, with a free survey and no-obligation quote.",
+        "points": [
+            ("New-build estates", "Newer estates around Leigh, Standish and Golborne often have clean, unobstructed roofs that suit a tidy, efficient array."),
+            ("Larger households", "Bigger homes with higher bills usually benefit most from a larger array paired with a battery."),
+            ("Business and farm roofs", "Commercial units and agricultural buildings can carry larger systems that offset daytime electricity use."),
+        ],
+    },
 ]
 BY_SLUG = {a["slug"]: a for a in AREAS}
 
